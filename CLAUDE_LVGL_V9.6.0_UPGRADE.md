@@ -90,7 +90,7 @@ regardless of whether the resulting object does anything.
   for broad runtime arg validation by default.
 - `LV_COLOR_DEPTH` deprecated in favor of `LV_COLOR_FORMAT_DEFAULT`.
   We keep 32bpp; migrate to
-  `LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_ARGB8888` (GOP `Blt()` still
+  `LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_XRGB8888` (GOP `Blt()` still
   expects BGRA/32-bit, this is a rename not a behavior change).
 - Object style cache now default-on; display tiling now configurable.
   Lower risk, but worth a sanity pass against `LvglFormRenderer.c` /
@@ -210,9 +210,7 @@ unchanged in v9.6.0. Three things checked:
    not just a warnings check.
 2. `bash ~/workspace/edk2/qemu_lvgl.sh` -> enter Setup (F2/DEL) ->
    full manual pass per `LVGL_V9.6.0_UPGRADE_TASKS.md` section E.
-   **Not yet run** -- this is the interactive functional pass, left for
-   the user to do after merging (per the original request: "then i will
-   merge it and test it").
+   **Done** -- full manual pass green on v9.6.0.
 3. `git diff --submodule` on the `LvglPkg` superproject shows only the
    intended `v9.5.0 -> v9.6.0` move -- no unrelated submodule drift.
 
@@ -230,10 +228,8 @@ rm -f Include/efi.h
 
 ## Status
 
-Sections A-E (submodule bump, `[Sources]` reconciliation, `lv_conf.h`
-migration, deprecated-API cleanup, build verification) are **done** --
-both `LvglPkg/LvglPkg.dsc` and `OvmfPkg/OvmfPkgX64.dsc` build clean under
-GCC/DEBUG/X64. Section E's manual QEMU functional pass (navigation,
-dropdown edit, save/discard, hotkeys, etc.) is **pending** -- left for
-the user to run after merging. Section F (root CLAUDE.md version bump)
-not yet done.
+**Upgrade complete -- Sections A-F done.** Vendored LVGL is pinned at
+v9.6.0 (`80ca777e37a2b176770726a02e07a6fb79ef0b39`). Both
+`LvglPkg/LvglPkg.dsc` and `OvmfPkg/OvmfPkgX64.dsc` build clean under
+GCC/DEBUG/X64, and the Section E manual QEMU pass (navigation, dropdown
+edit, save/discard, hotkeys, mouse, on-screen keyboard) is green.

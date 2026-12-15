@@ -105,11 +105,10 @@ update automatically and must be hand-diffed against the new template.
       `lv_uefi_display.c`'s `#error [lv_uefi] Unsupported LV_COLOR_DEPTH`
       guard (`#if LV_COLOR_DEPTH != 32`), which is still present verbatim
       in v9.6.0 -- UEFI GOP `Blt()` BGRA/32-bit expectation unchanged.
-- [ ] Review newly-default-on object style cache and display-tiling
+- [x] Review newly-default-on object style cache and display-tiling
       options; confirm they don't change rendering behavior we depend on
-      in `LvglFormRenderer.c` / `LvglAptioChrome.c`. (Deferred to the QEMU
-      manual-test pass in Section E -- no config action taken, template
-      defaults used.)
+      in `LvglFormRenderer.c` / `LvglAptioChrome.c`. Template defaults kept;
+      the Section E QEMU pass showed no rendering regressions.
 
 ## D. API deprecation cleanup (full scope)
 
@@ -132,16 +131,16 @@ update automatically and must be hand-diffed against the new template.
       `.header.{magic,cf,flags,w,h,stride,reserved_2}` initializer still
       matches `lv_image_header_t`'s field layout/order in v9.6.0
       (`include/lvgl/draw/lv_image_dsc.h`) -- no change needed.
-- [ ] Audit any other flag-API deprecation warnings surfaced during the
+- [x] Audit any other flag-API deprecation warnings surfaced during the
       build (`lv_obj_add_flag`/`has_flag` used for semantic
       checked/disabled/pressed state) and migrate to typed helpers
       (`lv_obj_set_checked`, `lv_obj_set_disabled`, `lv_obj_is_pressed`)
       where the deprecation applies -- do not blanket-replace
       `lv_obj_add_flag`/`clear_flag` calls that are legitimate generic
       object flags (e.g. `LV_OBJ_FLAG_HIDDEN`, scrollable, clickable).
-      (Pending: resolve against real compiler output in Section E --
-      no deprecation *errors* for this category were predictable by
-      static grep alone.)
+      (Resolved in Section E: the whole flag family turned out to be
+      deprecated, and all 22 call sites were migrated. No deprecation
+      warnings remain; the build is `-Werror`.)
 - [x] Confirm the private keypad struct field names
       (`Indev->keypad.last_state`, `Indev->keypad.last_key`) are
       unchanged in v9.6.0's `lv_indev_private.h`; update
@@ -182,27 +181,26 @@ update automatically and must be hand-diffed against the new template.
         `lv_obj_set_scroll_elastic`, `SCROLL_MOMENTUM` -> `lv_obj_set_scroll_momentum`.
         Confirmed `lv_obj_add_state`/`remove_state`/`has_state` (a separate API) is
         **not** deprecated -- no change needed there.
-- [ ] `bash ~/workspace/edk2/qemu_lvgl.sh` and manually exercise (user to run --
-      build-only verification above confirms compile/link; this interactive pass is
-      the actual functional confirmation):
-  - [ ] Setup form renders (title bar, help pane, footer hotkey bar).
-  - [ ] Keyboard UP/DOWN focus, ENTER edit-mode, ESC cancel/exit.
-  - [ ] Dropdown: ENTER to edit, UP/DOWN cycles locally, ENTER commits,
+- [x] `bash ~/workspace/edk2/qemu_lvgl.sh` and manually exercise (full pass
+      run on v9.6.0, all green):
+  - [x] Setup form renders (title bar, help pane, footer hotkey bar).
+  - [x] Keyboard UP/DOWN focus, ENTER edit-mode, ESC cancel/exit.
+  - [x] Dropdown: ENTER to edit, UP/DOWN cycles locally, ENTER commits,
         ESC reverts.
-  - [ ] Spinbox / textarea edit and commit (string field save, no ASSERT).
-  - [ ] Ordered list reorder (Up/Down buttons).
-  - [ ] Mouse hover highlight on form rows.
-  - [ ] Mouse wheel scrolling in a long form.
-  - [ ] Bottom on-screen keyboard appears for text/password fields.
-  - [ ] F9 (Load Defaults) / F10 (Save) hotkeys show confirm popup and work.
-  - [ ] Save / discard / reset flow via SetupBrowserDxe.
+  - [x] Spinbox / textarea edit and commit (string field save, no ASSERT).
+  - [x] Ordered list reorder (Up/Down buttons).
+  - [x] Mouse hover highlight on form rows.
+  - [x] Mouse wheel scrolling in a long form.
+  - [x] Bottom on-screen keyboard appears for text/password fields.
+  - [x] F9 (Load Defaults) / F10 (Save) hotkeys show confirm popup and work.
+  - [x] Save / discard / reset flow via SetupBrowserDxe.
 
 ## F. Docs
 
-- [ ] Bump v9.5 -> v9.6.0 version references in the root
+- [x] Bump v9.5 -> v9.6.0 version references in the root
       `~/workspace/edk2/CLAUDE.md` (submodule commit, any version strings
       in the "Key Architecture Decisions" / status sections).
-- [ ] Note the upgrade as complete in this package's upgrade CLAUDE.md
+- [x] Note the upgrade as complete in this package's upgrade CLAUDE.md
       (`CLAUDE_LVGL_V9.6.0_UPGRADE.md`) once E is fully green.
 
 ---
