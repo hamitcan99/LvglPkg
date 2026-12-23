@@ -286,6 +286,8 @@ keypad_read (
   EFI_SIMPLE_TEXT_INPUT_EX_PROTOCOL  *TxtInEx;
   EFI_KEY_DATA                       KeyData;
   UINT32                             KeyShift;
+  lv_group_t                         *Group;
+  lv_obj_t                           *Focused;
 
   data->key = 0;
 
@@ -303,6 +305,22 @@ keypad_read (
     switch (KeyData.Key.UnicodeChar) {
     case CHAR_CARRIAGE_RETURN:
       data->key = LV_KEY_ENTER;
+      break;
+
+    case L' ':
+      //
+      // LVGL keypad activation only treats LV_KEY_ENTER as press/click.
+      // Map space to Enter so checkboxes, buttons, and dropdowns toggle
+      // the same way, but leave a literal space for text entry.
+      //
+      Group   = lv_indev_get_group (indev_drv);
+      Focused = (Group != NULL) ? lv_group_get_focused (Group) : NULL;
+      if ((Focused != NULL) && lv_obj_check_type (Focused, &lv_textarea_class)) {
+        data->key = L' ';
+      } else {
+        data->key = LV_KEY_ENTER;
+      }
+
       break;
 
     case CHAR_BACKSPACE:
