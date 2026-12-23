@@ -2119,14 +2119,20 @@ AddToNavGroup (
   LVGL_STATEMENT_CONTEXT  *Ctx
   )
 {
-  lv_group_add_obj (Group, Widget);
-  lv_obj_set_scroll_on_focus (Widget, false);
-  lv_obj_add_event_cb (Widget, OnNavFocused, LV_EVENT_FOCUSED, NULL);
-  lv_obj_add_event_cb (Widget, OnNavKey, LV_EVENT_KEY | LV_EVENT_PREPROCESS, Ctx);
+  //
+  // Register help handlers before joining the group. lv_group_add_obj()
+  // focuses the first widget immediately, and that LV_EVENT_FOCUSED is
+  // otherwise missed.
+  //
   if (Ctx != NULL) {
     lv_obj_add_event_cb (Widget, OnFocusUpdateHelp, LV_EVENT_FOCUSED,   Ctx);
     lv_obj_add_event_cb (Widget, OnHoverUpdateHelp, LV_EVENT_HOVER_OVER, Ctx);
   }
+
+  lv_group_add_obj (Group, Widget);
+  lv_obj_set_scroll_on_focus (Widget, false);
+  lv_obj_add_event_cb (Widget, OnNavFocused, LV_EVENT_FOCUSED, NULL);
+  lv_obj_add_event_cb (Widget, OnNavKey, LV_EVENT_KEY | LV_EVENT_PREPROCESS, Ctx);
 
   if (mNavCount < LVGL_NAV_MAX) {
     mNavStatement[mNavCount] = (Ctx != NULL) ? Ctx->Statement : NULL;
