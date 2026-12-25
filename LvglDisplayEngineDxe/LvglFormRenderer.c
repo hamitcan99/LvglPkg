@@ -16,10 +16,64 @@
 #include <LvglTheme.h>
 #include <Library/LvglUiConfigLib.h>
 #include <Library/PrintLib.h>
+#include <Protocol/GraphicsOutput.h>
 #include <Guid/MdeModuleHii.h>
 
 STATIC LVGL_FORM_SESSION  mSession;
-STATIC BOOLEAN            mLvglReady = FALSE;
+STATIC BOOLEAN            mLvglReady          = FALSE;
+STATIC BOOLEAN            mBootOverlayCleared = FALSE;
+
+/**
+  Erase GOP pixels left behind by the boot splash / "Please Wait" overlay.
+
+  BootLogoUpdateProgress () draws through GOP Blt and PrintXY, which never
+  touch the LVGL framebuffer. LVGL then flushes only dirty rectangles, so
+  those leftover pixels stay visible until something (often the mouse cursor)
+  forces a redraw of that area. Clear the hardware framebuffer once, before
+  the first setup frame is painted.
+**/
+STATIC
+VOID
+ClearBootGraphicsOverlay (
+  VOID
+  )
+{
+  EFI_STATUS                     Status;
+  EFI_GRAPHICS_OUTPUT_PROTOCOL   *GraphicsOutput;
+  EFI_GRAPHICS_OUTPUT_BLT_PIXEL  Black;
+
+  if (mBootOverlayCleared) {
+    return;
+  }
+
+  GraphicsOutput = NULL;
+  Status         = gBS->HandleProtocol (
+                          gST->ConsoleOutHandle,
+                          &gEfiGraphicsOutputProtocolGuid,
+                          (VOID **)&GraphicsOutput
+                          );
+  if (!EFI_ERROR (Status) && (GraphicsOutput != NULL) && (GraphicsOutput->Mode != NULL) &&
+      (GraphicsOutput->Mode->Info != NULL))
+  {
+    Black.Blue = Black.Green = Black.Red = Black.Reserved = 0;
+    GraphicsOutput->Blt (
+                      GraphicsOutput,
+                      &Black,
+                      EfiBltVideoFill,
+                      0,
+                      0,
+                      0,
+                      0,
+                      GraphicsOutput->Mode->Info->HorizontalResolution,
+                      GraphicsOutput->Mode->Info->VerticalResolution,
+                      0
+                      );
+  } else if ((gST != NULL) && (gST->ConOut != NULL)) {
+    gST->ConOut->ClearScreen (gST->ConOut);
+  }
+
+  mBootOverlayCleared = TRUE;
+}
 
 //
 // Custom navigation list. lv_group_focus_next/prev skip widgets that have
@@ -3464,8 +3518,11 @@ LvglRenderForm (
   }
 
   //
-  // Clear the console and hide cursor for graphical mode.
+  // Hide the text cursor and wipe any boot-time GOP overlay before the
+  // graphical UI takes the framebuffer. Direct-mode LVGL will not repaint
+  // undirtied pixels, so "Entering Setup, Please Wait..." otherwise remains.
   //
+  ClearBootGraphicsOverlay ();
   gST->ConOut->EnableCursor (gST->ConOut, FALSE);
 
   //
