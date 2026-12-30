@@ -1925,7 +1925,7 @@ OnNavKey (
     }
 
     //
-    // All other editing widget key handling (spinbox LEFT/RIGHT, etc.) falls
+    // All other editing widget key handling falls
     // through to the LVGL class handler unchanged.
     //
     return;
@@ -1949,16 +1949,13 @@ OnNavKey (
     Focused = lv_group_get_focused (mSession.Group);
     if ((Focused != NULL) &&
         !lv_obj_has_state (Focused, LV_STATE_DISABLED) &&
-        (lv_obj_check_type (Focused, &lv_dropdown_class) ||
-         lv_obj_check_type (Focused, &lv_spinbox_class)))
+        lv_obj_check_type (Focused, &lv_dropdown_class))
     {
       //
       // For dropdowns, snapshot the current selection so ESC can revert it.
       //
-      if (lv_obj_check_type (Focused, &lv_dropdown_class)) {
-        mEditingDropdown        = Focused;
-        mEditingDropdownOrigSel = (UINT32)lv_dropdown_get_selected (Focused);
-      }
+      mEditingDropdown        = Focused;
+      mEditingDropdownOrigSel = (UINT32)lv_dropdown_get_selected (Focused);
 
       lv_group_set_editing (mSession.Group, true);
       lv_event_stop_processing (Event);
