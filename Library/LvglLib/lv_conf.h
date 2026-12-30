@@ -1,6 +1,6 @@
 /**
  * @file lv_conf.h
- * Configuration file for v9.6.0 (LvglPkg UEFI port)
+ * Configuration file for v9.6.1 (LvglPkg UEFI port)
  */
 
 /*
