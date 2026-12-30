@@ -21,8 +21,8 @@ LvglUiConfigSanitize (
   IN OUT LVGL_UI_CONFIG_VARSTORE_DATA  *Config
   )
 {
-  if ((Config->UiScale != LVGL_UI_SCALE_1_5X) && (Config->UiScale != LVGL_UI_SCALE_2X)) {
-    Config->UiScale = LVGL_UI_SCALE_1X;
+  if (Config->UiScale > LVGL_UI_SCALE_AUTO) {
+    Config->UiScale = LVGL_UI_SCALE_DEFAULT;
   }
 
   Config->CenteredFrameEnabled = (Config->CenteredFrameEnabled != 0) ? 1 : 0;

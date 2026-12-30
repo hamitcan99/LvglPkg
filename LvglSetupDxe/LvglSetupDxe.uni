@@ -16,8 +16,9 @@
 
 #string STR_UI_SCALE_SECTION     #language en-US  "Display Scale"
 #string STR_UI_SCALE_PROMPT      #language en-US  "UI Scale"
-#string STR_UI_SCALE_HELP        #language en-US  "Scale factor for the graphical setup UI. Larger values make text and controls physically bigger on high-resolution displays. A reboot is required for a change to take effect."
+#string STR_UI_SCALE_HELP        #language en-US  "Scale factor for the graphical setup UI. Auto picks one from the screen resolution. Larger values make text and controls physically bigger on high-resolution displays. A reboot is required for a change to take effect."
 
+#string STR_UI_SCALE_AUTO        #language en-US  "Auto"
 #string STR_UI_SCALE_1X          #language en-US  "1x (native)"
 #string STR_UI_SCALE_1_5X        #language en-US  "1.5x"
 #string STR_UI_SCALE_2X          #language en-US  "2x"

@@ -11,8 +11,42 @@
 #include <Library/LvglThemeLib.h>
 #include <Guid/LvglUiConfig.h>
 
+//
+// Auto scale thresholds, compared against the shorter screen side so that
+// ultrawide and portrait panels are not scaled up by their long side.
+//
+#define AUTO_SCALE_1_5X_MIN_PIXELS  1440
+#define AUTO_SCALE_2X_MIN_PIXELS    2160
+
 STATIC UINT8  mScaleNum = 1;
 STATIC UINT8  mScaleDen = 1;
+
+UINT8
+EFIAPI
+LvglThemeResolveUiScale (
+  IN UINT8   UiScale,
+  IN UINT32  HorizontalResolution,
+  IN UINT32  VerticalResolution
+  )
+{
+  UINT32  ShortSide;
+
+  if (UiScale != LVGL_UI_SCALE_AUTO) {
+    return UiScale;
+  }
+
+  ShortSide = (HorizontalResolution < VerticalResolution) ? HorizontalResolution : VerticalResolution;
+
+  if (ShortSide >= AUTO_SCALE_2X_MIN_PIXELS) {
+    return LVGL_UI_SCALE_2X;
+  }
+
+  if (ShortSide >= AUTO_SCALE_1_5X_MIN_PIXELS) {
+    return LVGL_UI_SCALE_1_5X;
+  }
+
+  return LVGL_UI_SCALE_1X;
+}
 
 VOID
 EFIAPI
@@ -138,6 +172,10 @@ LvglThemeStyleDropdownList (
   )
 {
   lv_obj_set_style_text_font (List, LvglThemeFontBody (), LV_PART_MAIN);
+  //
+  // The default theme caps the list at a fixed pixel height, whatever the DPI.
+  //
+  lv_obj_set_style_max_height (List, (lv_coord_t)LvglThemePx (LV_DPI_DEF * 2), LV_PART_MAIN);
   lv_obj_set_style_pad_row (List, (lv_coord_t)LvglThemePx (4), LV_PART_MAIN);
   lv_obj_set_style_pad_left (List, (lv_coord_t)LvglThemePx (12), LV_PART_MAIN);
   lv_obj_set_style_pad_right (List, (lv_coord_t)LvglThemePx (12), LV_PART_MAIN);

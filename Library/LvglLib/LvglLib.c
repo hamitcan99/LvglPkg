@@ -8,7 +8,7 @@
 extern UINT8  mExitBtnYes;
 
 //
-// Read the persisted UI scale selection. Returns LVGL_UI_SCALE_DEFAULT (1x) if
+// Read the persisted UI scale selection. Returns LVGL_UI_SCALE_DEFAULT (Auto) if
 // the variable is absent, malformed, or holds an unknown value.
 //
 // The variable is only consumed at display-creation time, which happens once a
@@ -53,6 +53,8 @@ UefiLvglInit (
   EFI_HANDLE                         GopHandle;
   lv_display_t                       *Display;
   UINT8                              UiScale;
+  int32_t                            HorRes;
+  int32_t                            VerRes;
 
   if (mUefiLvglInitDone) {
     return EFI_SUCCESS;
@@ -76,19 +78,44 @@ UefiLvglInit (
     return EFI_UNSUPPORTED;
   }
 
-  //
-  // Always render at the physical framebuffer resolution. UiScale selects
-  // larger fonts and layout metrics via LvglThemeLib (see LvglTheme.h).
-  //
-  UiScale = LvglGetUiScale ();
-  LvglThemeInitFromUiScale (UiScale);
-
   Display = lv_uefi_display_create (GopHandle);
 
   if (Display == NULL) {
     lv_deinit ();
     return EFI_UNSUPPORTED;
   }
+
+  //
+  // Always render at the physical framebuffer resolution. UiScale selects
+  // larger fonts and layout metrics via LvglThemeLib (see LvglTheme.h).
+  // This must precede lv_port_indev_init(), which scales the cursor.
+  //
+  HorRes  = lv_display_get_horizontal_resolution (Display);
+  VerRes  = lv_display_get_vertical_resolution (Display);
+  UiScale = LvglThemeResolveUiScale (LvglGetUiScale (), (UINT32)HorRes, (UINT32)VerRes);
+  LvglThemeInitFromUiScale (UiScale);
+
+  //
+  // Scale the LVGL default theme to match. It was built at LV_DPI_DEF when the
+  // display was created, and setting the DPI alone does not rebuild it.
+  //
+  lv_display_set_dpi (Display, (int32_t)LvglThemePx (LV_DPI_DEF));
+  lv_theme_default_init (
+    Display,
+    lv_palette_main (LV_PALETTE_BLUE),
+    lv_palette_main (LV_PALETTE_RED),
+    LV_THEME_DEFAULT_DARK,
+    LV_FONT_DEFAULT
+    );
+
+  DEBUG ((
+    DEBUG_INFO,
+    "LvglLib: %dx%d, UI scale %u, DPI %d\n",
+    HorRes,
+    VerRes,
+    UiScale,
+    lv_display_get_dpi (Display)
+    ));
 
   lv_port_indev_init(Display);
 
