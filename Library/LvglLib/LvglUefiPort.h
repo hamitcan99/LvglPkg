@@ -40,9 +40,16 @@ typedef uint64_t  uint_fast64_t;
 #define INT32_MAX   MAX_INT32
 #define INT64_MAX   MAX_INT64
 #define UINT8_MAX   MAX_UINT8
-#define UINT16_MAX  MAX_UINT16
-#define UINT32_MAX  MAX_UINT32
+#define UINT16_MAX  0xFFFF
+#define UINT32_MAX  0xFFFFFFFFU
 #define UINT64_MAX  MAX_UINT64
+#ifndef SIZE_MAX
+#if defined (MDE_CPU_IA32) || defined (MDE_CPU_ARM)
+#define SIZE_MAX    0xFFFFFFFFU
+#else
+#define SIZE_MAX    0xFFFFFFFFFFFFFFFFULL
+#endif
+#endif
 
 #define INT8_MIN    MIN_INT8
 #define INT16_MIN   MIN_INT16
