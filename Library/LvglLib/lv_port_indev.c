@@ -180,8 +180,12 @@ mouse_read (
       mCursorVisible = FALSE;
     }
 
-    data->point.x = (lv_coord_t)mLastCursorX;
-    data->point.y = (lv_coord_t)mLastCursorY;
+    //
+    // LVGL starts at (0, 0) and hovers the widget under the pointer whenever
+    // it moves. Stay there while hidden so no row gets a phantom highlight.
+    //
+    data->point.x = 0;
+    data->point.y = 0;
     data->state   = LV_INDEV_STATE_RELEASED;
     return;
   }
@@ -236,8 +240,11 @@ mouse_read (
   }
   // On EFI_NOT_READY (no state change since last call) keep last values.
 
-  data->point.x = (lv_coord_t)mLastCursorX;
-  data->point.y = (lv_coord_t)mLastCursorY;
+  //
+  // Same as above: report (0, 0) until the cursor is revealed.
+  //
+  data->point.x = mCursorVisible ? (lv_coord_t)mLastCursorX : 0;
+  data->point.y = mCursorVisible ? (lv_coord_t)mLastCursorY : 0;
   data->state   = mLeftButton ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
   data->enc_diff = 0;
 
