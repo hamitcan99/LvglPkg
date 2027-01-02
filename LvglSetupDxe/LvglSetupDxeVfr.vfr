@@ -35,7 +35,8 @@ formset
       prompt = STRING_TOKEN(STR_UI_SCALE_PROMPT),
       help   = STRING_TOKEN(STR_UI_SCALE_HELP),
       flags  = NUMERIC_SIZE_1 | RESET_REQUIRED,
-      option text = STRING_TOKEN(STR_UI_SCALE_1X),   value = 0, flags = DEFAULT | MANUFACTURING;
+      option text = STRING_TOKEN(STR_UI_SCALE_AUTO), value = 3, flags = DEFAULT | MANUFACTURING;
+      option text = STRING_TOKEN(STR_UI_SCALE_1X),   value = 0, flags = 0;
       option text = STRING_TOKEN(STR_UI_SCALE_1_5X), value = 1, flags = 0;
       option text = STRING_TOKEN(STR_UI_SCALE_2X),   value = 2, flags = 0;
     endoneof;

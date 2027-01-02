@@ -224,8 +224,10 @@ LvglPkg separates **theme** values (rebuild to change) from **platform defaults*
 
 `LvglSetupDxe` publishes a **Graphical UI Configuration** form for:
 
-- **UI scale** -- 1x / 1.5x / 2x via scaled fonts & layout metrics at native
-  resolution (useful on HiDPI panels)
+- **UI scale** -- Auto (default) / 1x / 1.5x / 2x via scaled fonts & layout
+  metrics at native resolution (useful on HiDPI panels). Auto goes by the
+  shorter screen side: below 1440 px is 1x, from 1440 px is 1.5x, and from
+  2160 px is 2x. It does not consider the physical panel size
 - **Centered aspect-ratio frame** -- optional letterboxed window instead of
   edge-to-edge chrome (useful on ultrawide displays)
 - **Device model in subtitle bar** -- show the front-page device model in the
@@ -360,7 +362,7 @@ and string field commits are functional.
 - [x] Aptio-style chrome (header/footer/nav/help pane)
 - [x] Function-key hotkeys (F9 Load Defaults, F10 Save, driver-registered hotkeys)
 - [x] Theme/styling pass (fonts, colors, readability)
-- [x] UI scaling (1x / 1.5x / 2x) via scaled fonts & layout metrics (LvglThemeLib)
+- [x] UI scaling (Auto / 1x / 1.5x / 2x) via scaled fonts & layout metrics (LvglThemeLib)
 - [x] Graphical UI Configuration setup form (`LvglSetupDxe`)
 - [x] Opt-in centered aspect-ratio frame with letterbox backdrop
 - [x] Platform PCDs for chrome strings and layout defaults

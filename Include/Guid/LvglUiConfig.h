@@ -25,14 +25,16 @@
 
 //
 // UI scale factors. Values are stored as-is in the variable's UiScale field.
-//   1x   : native resolution, base theme metrics (default)
+//   1x   : native resolution, base theme metrics
 //   1.5x : larger fonts and layout via LvglThemeLib (3/2)
 //   2x   : larger fonts and layout via LvglThemeLib (2/1)
+//   Auto : one of the above, chosen from the screen resolution (default)
 //
 #define LVGL_UI_SCALE_1X       0
 #define LVGL_UI_SCALE_1_5X     1
 #define LVGL_UI_SCALE_2X       2
-#define LVGL_UI_SCALE_DEFAULT  LVGL_UI_SCALE_1X
+#define LVGL_UI_SCALE_AUTO     3
+#define LVGL_UI_SCALE_DEFAULT  LVGL_UI_SCALE_AUTO
 
 #pragma pack(1)
 typedef struct {

@@ -15,6 +15,18 @@
 #include <Uefi.h>
 #include <lvgl.h>
 
+/**
+  Turn LVGL_UI_SCALE_AUTO into a concrete scale for the given screen size.
+  Any other value of @a UiScale is returned unchanged.
+**/
+UINT8
+EFIAPI
+LvglThemeResolveUiScale (
+  IN UINT8   UiScale,
+  IN UINT32  HorizontalResolution,
+  IN UINT32  VerticalResolution
+  );
+
 VOID
 EFIAPI
 LvglThemeInitFromUiScale (
